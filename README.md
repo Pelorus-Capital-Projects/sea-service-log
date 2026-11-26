@@ -6,7 +6,7 @@ A personal calendar for logging yacht sea service days (on board, sea, navigatio
 
 ## Login
 
-The app opens behind a username and password, set up the first time you open it on each device (or brought across with a backup). **Forgot password?** on the login screen resets it with your recovery question. Only salted hashes of the password and answer are saved, never the words themselves.
+The app opens behind a username and password, set up the first time you open it on each device (or brought across with a backup). **Forgot password?** on the login screen resets it with your recovery question, chosen from a list or written yourself. Change your username, password or recovery question any time in **Crew Profile → Login**. Only salted hashes of the password and answer are saved, never the words themselves.
 
 ## Your data
 

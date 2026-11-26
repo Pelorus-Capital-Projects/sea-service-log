@@ -943,6 +943,19 @@
     background: var(--surface-2); border-left: 3px solid var(--gold); border-radius: 8px;
     padding: 9px 12px; margin: 0 0 8px;
   }
+  .question-select{
+    display:block; width:100%; box-sizing:border-box;
+    -webkit-appearance:none; appearance:none;
+    background-color: var(--surface-2);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23C9A227' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position: right 13px center;
+    border:1px solid var(--border); border-radius: 8px;
+    color: var(--text); font-family:'IBM Plex Sans', sans-serif; font-size:16px;
+    padding: 11px 36px 11px 12px; margin: 0 0 8px; cursor:pointer;
+  }
+  .question-select:focus{ outline: 2px solid var(--gold); outline-offset: 1px; }
+  .question-select option{ background:#1C4166; color: var(--text); }
+  .question-custom{ margin-bottom: 8px !important; }
   .auth-hint{ font-size: 12px; color: var(--text-muted); margin-top: 5px; line-height: 1.4; }
   .auth-check{ display:flex; align-items:center; gap:10px; font-size: 14px; margin: 2px 0 14px; cursor:pointer; user-select:none; }
   .auth-check input{ width:18px; height:18px; accent-color: var(--gold); margin:0; flex-shrink:0; }
@@ -999,8 +1012,10 @@
         <input type="password" id="setupPassword2" autocomplete="new-password" maxlength="100">
       </div>
       <div class="auth-field">
-        <label for="setupAnswer">Password recovery question</label>
+        <label for="setupQuestionSelect">Password recovery question</label>
+        <select class="question-select" id="setupQuestionSelect"></select>
         <div class="auth-question" id="setupQuestion"></div>
+        <input type="text" class="question-custom" id="setupQuestionCustom" autocomplete="off" maxlength="120" placeholder="Type your own question" style="display:none;">
         <input type="text" id="setupAnswer" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80" placeholder="Your answer">
         <div class="auth-hint">Used to reset your password if you forget it. Capitals, spaces and punctuation don’t matter.</div>
       </div>
@@ -1272,9 +1287,14 @@
     <div class="baseline-section">
       <div class="baseline-header">
         <div class="baseline-title">Login</div>
-        <button class="edit-link" id="loginChangeBtn">Change</button>
       </div>
       <div class="sig-status" id="loginStatusLine"></div>
+      <div class="sig-status" id="loginQuestionLine" style="margin-top:-6px;"></div>
+      <div style="display:flex; gap:10px; margin-bottom:10px;">
+        <button class="btn btn-ghost" id="changeUsernameBtn" style="flex:1;">Change username</button>
+        <button class="btn btn-ghost" id="changeLoginPasswordBtn" style="flex:1;">Change password</button>
+      </div>
+      <button class="btn btn-ghost" id="changeRecoveryBtn" style="width:100%; margin-bottom:10px;">Change recovery question</button>
       <button class="btn btn-ghost" id="logoutBtn" style="width:100%; margin-bottom:10px;">Log out</button>
     </div>
   </div>
@@ -1567,34 +1587,37 @@
 <div class="overlay" id="loginChangeOverlay">
   <div class="sheet">
     <div class="sheet-handle"></div>
-    <h2>Change login</h2>
-    <div class="sub">Enter your current password, then change what you need. Leave a box empty to keep what you have.</div>
+    <h2 id="lcTitle">Change login</h2>
+    <div class="sub" id="lcSub"></div>
 
     <div id="loginChangeError" class="sig-error" style="display:none;"></div>
 
     <form id="loginChangeForm" novalidate>
+      <input type="text" id="lcAccountName" autocomplete="username" tabindex="-1" aria-hidden="true" style="display:none;">
       <div class="stacked-field">
         <label for="lcCurrent">Current password</label>
         <input type="password" id="lcCurrent" autocomplete="current-password" maxlength="100">
       </div>
-      <div class="stacked-field">
-        <label for="lcUsername">Username</label>
+      <div class="stacked-field" data-mode="username">
+        <label for="lcUsername">New username</label>
         <input type="text" id="lcUsername" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40">
       </div>
-      <div class="stacked-field-row">
-        <div class="stacked-field">
-          <label for="lcPassword">New password</label>
-          <input type="password" id="lcPassword" autocomplete="new-password" maxlength="100" placeholder="Keep current">
-        </div>
-        <div class="stacked-field">
-          <label for="lcPassword2">Confirm new</label>
-          <input type="password" id="lcPassword2" autocomplete="new-password" maxlength="100">
-        </div>
+      <div class="stacked-field" data-mode="password">
+        <label for="lcPassword">New password</label>
+        <input type="password" id="lcPassword" autocomplete="new-password" maxlength="100">
+        <div class="auth-hint">At least 6 characters.</div>
       </div>
-      <div class="stacked-field">
-        <label for="lcAnswer">New recovery answer</label>
+      <div class="stacked-field" data-mode="password">
+        <label for="lcPassword2">Confirm new password</label>
+        <input type="password" id="lcPassword2" autocomplete="new-password" maxlength="100">
+      </div>
+      <div class="stacked-field" data-mode="recovery">
+        <label for="lcQuestionSelect">Recovery question</label>
+        <select class="question-select" id="lcQuestionSelect"></select>
         <div class="auth-question" id="lcQuestion"></div>
-        <input type="text" id="lcAnswer" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80" placeholder="Keep current answer">
+        <input type="text" class="question-custom" id="lcQuestionCustom" autocomplete="off" maxlength="120" placeholder="Type your own question" style="display:none;">
+        <input type="text" id="lcAnswer" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80" placeholder="Your answer">
+        <div class="auth-hint">Capitals, spaces and punctuation don’t matter.</div>
       </div>
       <div class="sheet-actions">
         <button type="button" class="btn btn-ghost" id="lcCancelBtn">Cancel</button>
@@ -4210,6 +4233,22 @@ window.MiniPDF = (function(){
   // This keeps the log private from anyone who picks up the phone or laptop.
   // It is a lock, not encryption: the backup file should still be kept private.
   const RECOVERY_QUESTION = 'What brand of go-kart chassis did you win your first championship on?';
+  // Choices for the recovery question. The full question is what's saved, so
+  // editing a label here never breaks an existing login.
+  const RECOVERY_QUESTIONS = [
+    { label: 'Go-kart chassis (first championship)', q: RECOVERY_QUESTION },
+    { label: 'First pet’s name', q: 'What was the name of your first pet?' },
+    { label: 'Mother’s maiden name', q: 'What is your mother’s maiden name?' },
+    { label: 'City you were born in', q: 'In what city were you born?' },
+    { label: 'First school', q: 'What was the name of your first school?' },
+    { label: 'First car', q: 'What was the make and model of your first car?' },
+    { label: 'First yacht you worked on', q: 'What was the name of the first yacht you worked on?' },
+    { label: 'Father’s middle name', q: 'What is your father’s middle name?' },
+    { label: 'Childhood nickname', q: 'What was your childhood nickname?' },
+    { label: 'Street you grew up on', q: 'What street did you grow up on?' },
+  ];
+  const OWN_QUESTION = 'own';
+  const MIN_OWN_QUESTION = 5;
   const AUTH_ITERATIONS = 120000;
   const MIN_PASSWORD = 6;
   const AUTO_LOCK_MS = 5 * 60 * 1000;               // locks after 5 minutes in the background
@@ -4396,9 +4435,8 @@ window.MiniPDF = (function(){
     authEl('authAppTitle').textContent = document.getElementById('appTitle').textContent || DEFAULT_TITLE;
     clearSecretInputs();
     ['setupNotice','setupError','loginNotice','loginError','recoverError'].forEach(id => setAuthMsg(id, ''));
-    const question = (auth && auth.question) || RECOVERY_QUESTION;
-    authEl('setupQuestion').textContent = RECOVERY_QUESTION;
-    authEl('recoverQuestion').textContent = question;
+    setQuestionPicker('setup', RECOVERY_QUESTION);
+    authEl('recoverQuestion').textContent = (auth && auth.question) || RECOVERY_QUESTION;
     if(state === 'setup'){
       authEl('setupUsername').value = '';
       setAuthMsg('setupNotice', notice);
@@ -4436,11 +4474,55 @@ window.MiniPDF = (function(){
 
   function renderLoginSection(){
     const line = authEl('loginStatusLine');
-    if(!auth){ line.textContent = 'No login set up yet.'; return; }
+    const qLine = authEl('loginQuestionLine');
+    if(!auth){ line.textContent = 'No login set up yet.'; qLine.textContent = ''; return; }
     line.textContent = isRemembered()
       ? `Logged in as ${auth.username}. This device keeps you logged in until you log out.`
       : `Logged in as ${auth.username}. You’ll be asked for your password each time you open the app.`;
+    qLine.textContent = `Recovery question: ${auth.question || RECOVERY_QUESTION}`;
   }
+
+  // Recovery question picker, used on the setup screen ('setup') and in the
+  // change sheet ('lc'). Each has a <select>, a box showing the full
+  // question, and a text box for writing your own.
+  const pickerEls = prefix => ({ select: authEl(prefix + 'QuestionSelect'), box: authEl(prefix + 'Question'), custom: authEl(prefix + 'QuestionCustom') });
+  function syncQuestionPicker(prefix){
+    const { select, box, custom } = pickerEls(prefix);
+    const own = select.value === OWN_QUESTION;
+    box.style.display = own ? 'none' : '';
+    custom.style.display = own ? '' : 'none';
+    if(!own) box.textContent = RECOVERY_QUESTIONS[Number(select.value)].q;
+  }
+  function setQuestionPicker(prefix, question){
+    const { select, custom } = pickerEls(prefix);
+    const i = RECOVERY_QUESTIONS.findIndex(x => x.q === question);
+    select.value = i >= 0 ? String(i) : (question ? OWN_QUESTION : '0');
+    custom.value = i >= 0 || !question ? '' : question;
+    syncQuestionPicker(prefix);
+  }
+  function readQuestionPicker(prefix){
+    const { select, custom } = pickerEls(prefix);
+    if(select.value === OWN_QUESTION) return custom.value.trim().replace(/\s+/g, ' ');
+    return RECOVERY_QUESTIONS[Number(select.value)].q;
+  }
+  ['setup', 'lc'].forEach(prefix=>{
+    const { select, custom } = pickerEls(prefix);
+    RECOVERY_QUESTIONS.forEach((item, i)=>{
+      const o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = item.label;
+      select.appendChild(o);
+    });
+    const own = document.createElement('option');
+    own.value = OWN_QUESTION;
+    own.textContent = 'Write my own question…';
+    select.appendChild(own);
+    select.addEventListener('change', ()=>{
+      syncQuestionPicker(prefix);
+      if(select.value === OWN_QUESTION) custom.focus();
+    });
+    setQuestionPicker(prefix, RECOVERY_QUESTION);
+  });
 
   async function initAuth(cloudReady){
     try{
@@ -4475,14 +4557,16 @@ window.MiniPDF = (function(){
     if(btn.disabled) return;
     const username = authEl('setupUsername').value.trim();
     const password = authEl('setupPassword').value;
+    const question = readQuestionPicker('setup');
     const answer = normAnswer(authEl('setupAnswer').value);
     setAuthMsg('setupError', '');
     if(!username){ setAuthMsg('setupError', 'Choose a username.'); return; }
     if(password.length < MIN_PASSWORD){ setAuthMsg('setupError', `Your password needs at least ${MIN_PASSWORD} characters.`); return; }
     if(password !== authEl('setupPassword2').value){ setAuthMsg('setupError', 'The two passwords don’t match.'); return; }
+    if(question.length < MIN_OWN_QUESTION){ setAuthMsg('setupError', 'Type your own recovery question, or pick one from the list.'); return; }
     if(answer.length < 2){ setAuthMsg('setupError', 'Answer the recovery question, so you can reset your password if you forget it.'); return; }
     setBusy(btn, true, 'Saving…');
-    const next = { v:1, username, question: RECOVERY_QUESTION, pw: await makeSecret(password), rec: await makeSecret(answer) };
+    const next = { v:1, username, question, pw: await makeSecret(password), rec: await makeSecret(answer) };
     const ok = await storageSet(AUTH_KEY, JSON.stringify(next));
     setBusy(btn, false);
     if(!ok){ setAuthMsg('setupError', 'Couldn’t save your login on this device. Please try again.'); return; }
@@ -4576,14 +4660,30 @@ window.MiniPDF = (function(){
     el.textContent = msg || '';
     el.style.display = msg ? 'block' : 'none';
   }
-  authEl('loginChangeBtn').addEventListener('click', ()=>{
+  // One sheet, three jobs: change the username, the password or the
+  // recovery question. Each needs the current password.
+  const LOGIN_CHANGE_MODES = {
+    username: { title:'Change username', sub:'Choose a new username. Enter your current password to confirm it’s you.', done:'Username changed.' },
+    password: { title:'Change password', sub:'Choose a new password. Enter your current password to confirm it’s you.', done:'Password changed.' },
+    recovery: { title:'Change recovery question', sub:'Pick a question and answer it. You’ll use it if you forget your password.', done:'Recovery question changed.' },
+  };
+  let loginChangeMode = 'password';
+  function openLoginChangeSheet(mode){
     if(!auth) return;
+    loginChangeMode = mode;
     clearSecretInputs();
+    authEl('lcTitle').textContent = LOGIN_CHANGE_MODES[mode].title;
+    authEl('lcSub').textContent = LOGIN_CHANGE_MODES[mode].sub;
+    loginChangeOverlay.querySelectorAll('[data-mode]').forEach(el=>{ el.style.display = el.dataset.mode === mode ? '' : 'none'; });
+    authEl('lcAccountName').value = auth.username;
     authEl('lcUsername').value = auth.username;
-    authEl('lcQuestion').textContent = auth.question || RECOVERY_QUESTION;
+    setQuestionPicker('lc', auth.question || RECOVERY_QUESTION);
     showLoginChangeError('');
     loginChangeOverlay.classList.add('show');
-  });
+  }
+  authEl('changeUsernameBtn').addEventListener('click', ()=> openLoginChangeSheet('username'));
+  authEl('changeLoginPasswordBtn').addEventListener('click', ()=> openLoginChangeSheet('password'));
+  authEl('changeRecoveryBtn').addEventListener('click', ()=> openLoginChangeSheet('recovery'));
   function closeLoginChangeSheet(){ loginChangeOverlay.classList.remove('show'); clearSecretInputs(); }
   authEl('lcCancelBtn').addEventListener('click', closeLoginChangeSheet);
   loginChangeOverlay.addEventListener('click', (e)=>{ if(e.target === loginChangeOverlay) closeLoginChangeSheet(); });
@@ -4592,18 +4692,24 @@ window.MiniPDF = (function(){
     e.preventDefault();
     const btn = authEl('lcSaveBtn');
     if(btn.disabled || !auth) return;
+    const mode = loginChangeMode;
     const wait = waitLeftMs();
     if(wait){ showLoginChangeError(waitMessage(wait)); return; }
     const current = authEl('lcCurrent').value;
     const username = authEl('lcUsername').value.trim();
     const password = authEl('lcPassword').value;
-    const answerRaw = authEl('lcAnswer').value;
-    const answer = normAnswer(answerRaw);
+    const question = readQuestionPicker('lc');
+    const answer = normAnswer(authEl('lcAnswer').value);
     if(!current){ showLoginChangeError('Enter your current password.'); return; }
-    if(!username){ showLoginChangeError('Your username can’t be empty.'); return; }
-    if(password && password.length < MIN_PASSWORD){ showLoginChangeError(`Your new password needs at least ${MIN_PASSWORD} characters.`); return; }
-    if(password !== authEl('lcPassword2').value){ showLoginChangeError('The two new passwords don’t match.'); return; }
-    if(answerRaw.trim() && answer.length < 2){ showLoginChangeError('Your recovery answer needs at least 2 letters or numbers.'); return; }
+    if(mode === 'username' && !username){ showLoginChangeError('Enter a new username.'); return; }
+    if(mode === 'password'){
+      if(password.length < MIN_PASSWORD){ showLoginChangeError(`Your new password needs at least ${MIN_PASSWORD} characters.`); return; }
+      if(password !== authEl('lcPassword2').value){ showLoginChangeError('The two new passwords don’t match.'); return; }
+    }
+    if(mode === 'recovery'){
+      if(question.length < MIN_OWN_QUESTION){ showLoginChangeError('Type your own recovery question, or pick one from the list.'); return; }
+      if(answer.length < 2){ showLoginChangeError('Type your answer to the recovery question.'); return; }
+    }
     setBusy(btn, true, 'Saving…');
     if(!(await checkSecret(current, auth.pw))){
       setBusy(btn, false);
@@ -4613,9 +4719,10 @@ window.MiniPDF = (function(){
       return;
     }
     const wasRemembered = isRemembered();
-    const next = { ...auth, username };
-    if(password) next.pw = await makeSecret(password);
-    if(answer) next.rec = await makeSecret(answer);
+    const next = { ...auth };
+    if(mode === 'username') next.username = username;
+    if(mode === 'password') next.pw = await makeSecret(password);
+    if(mode === 'recovery'){ next.question = question; next.rec = await makeSecret(answer); }
     const ok = await storageSet(AUTH_KEY, JSON.stringify(next));
     setBusy(btn, false);
     if(!ok){ showLoginChangeError('Couldn’t save on this device. Please try again.'); return; }
@@ -4624,7 +4731,7 @@ window.MiniPDF = (function(){
     if(wasRemembered) deviceSet(REMEMBER_KEY, auth.pw.salt);
     renderLoginSection();
     closeLoginChangeSheet();
-    showToast('Login updated.');
+    showToast(LOGIN_CHANGE_MODES[mode].done);
   });
 
   // ---------- Add to Home Screen ----------
