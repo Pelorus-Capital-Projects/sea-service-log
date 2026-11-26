@@ -625,6 +625,18 @@
     font-size: 13.5px;
     color: var(--text-muted);
   }
+  /* Collapsible Crew Profile sections (+/− in the heading). */
+  .baseline-section.collapsible .baseline-header{ cursor:pointer; user-select:none; -webkit-user-select:none; min-height:30px; gap:12px; }
+  .baseline-section.collapsed{ padding-bottom: 16px; }
+  .baseline-section.collapsed .baseline-header{ margin-bottom: 0; }
+  .baseline-section.collapsed .section-body{ display:none; }
+  .section-toggle{
+    width:30px; height:30px; flex-shrink:0; border-radius:50%;
+    border:1px solid rgba(201,162,39,0.55); background: rgba(201,162,39,0.12);
+    color: var(--gold); font-family:'IBM Plex Sans', sans-serif; font-size:20px; font-weight:600; line-height:1;
+    display:inline-flex; align-items:center; justify-content:center; padding:0 0 2px; cursor:pointer;
+  }
+  .section-toggle:focus-visible{ outline: 2px solid var(--gold); outline-offset: 2px; }
   .edit-link{
     background:none;
     border:none;
@@ -1273,44 +1285,53 @@
       <div id="profileList"></div>
     </div>
 
-    <div class="baseline-section">
+    <div class="baseline-section collapsible" data-section="signature">
       <div class="baseline-header">
         <div class="baseline-title">Digital signature</div>
+        <button type="button" class="section-toggle" aria-expanded="true" aria-controls="section-signature">−</button>
       </div>
-      <div class="sig-saved" id="sigSavedPreview" style="display:none;"></div>
-      <div class="sig-status" id="sigStatusLine"></div>
-      <div style="display:flex; gap:10px; margin-bottom:10px;">
-        <button class="btn btn-ghost" id="replaceSignatureBtn" style="flex:1;">Add / replace signature</button>
-        <button class="btn btn-ghost" id="changePasswordBtn" style="flex:1;">Change code</button>
+      <div class="section-body" id="section-signature">
+        <div class="sig-saved" id="sigSavedPreview" style="display:none;"></div>
+        <div class="sig-status" id="sigStatusLine"></div>
+        <div style="display:flex; gap:10px; margin-bottom:10px;">
+          <button class="btn btn-ghost" id="replaceSignatureBtn" style="flex:1;">Add / replace signature</button>
+          <button class="btn btn-ghost" id="changePasswordBtn" style="flex:1;">Change code</button>
+        </div>
+        <button class="btn btn-clear" id="removeSignatureBtn" style="width:100%; margin-bottom:10px;">Remove signature</button>
       </div>
-      <button class="btn btn-clear" id="removeSignatureBtn" style="width:100%; margin-bottom:10px;">Remove signature</button>
     </div>
 
-    <div class="baseline-section">
+    <div class="baseline-section collapsible" data-section="backup">
       <div class="baseline-header">
         <div class="baseline-title">Backup &amp; data</div>
+        <button type="button" class="section-toggle" aria-expanded="true" aria-controls="section-backup">−</button>
       </div>
-      <div class="sig-status" id="storageStatusLine"></div>
-      <div class="sig-status">One backup file holds everything — calendar, totals, profile, signature, photo and login. Keep it private: it includes your signature code.</div>
-      <div class="sig-status" id="lastBackupLine" style="margin-top:-6px;"></div>
-      <div style="display:flex; gap:10px; margin-bottom:10px;">
-        <button class="btn btn-primary" id="backupBtn" style="flex:1;">Download backup</button>
-        <button class="btn btn-ghost" id="restoreBtn" style="flex:1;">Upload backup</button>
+      <div class="section-body" id="section-backup">
+        <div class="sig-status" id="storageStatusLine"></div>
+        <div class="sig-status">One backup file holds everything — calendar, totals, profile, signature, photo and login. Keep it private: it includes your signature code.</div>
+        <div class="sig-status" id="lastBackupLine" style="margin-top:-6px;"></div>
+        <div style="display:flex; gap:10px; margin-bottom:10px;">
+          <button class="btn btn-primary" id="backupBtn" style="flex:1;">Download backup</button>
+          <button class="btn btn-ghost" id="restoreBtn" style="flex:1;">Upload backup</button>
+        </div>
       </div>
     </div>
 
-    <div class="baseline-section">
+    <div class="baseline-section collapsible" data-section="login">
       <div class="baseline-header">
         <div class="baseline-title">Login</div>
+        <button type="button" class="section-toggle" aria-expanded="true" aria-controls="section-login">−</button>
       </div>
-      <div class="sig-status" id="loginStatusLine"></div>
-      <div class="sig-status" id="loginQuestionLine" style="margin-top:-6px;"></div>
-      <div style="display:flex; gap:10px; margin-bottom:10px;">
-        <button class="btn btn-ghost" id="changeUsernameBtn" style="flex:1;">Change username</button>
-        <button class="btn btn-ghost" id="changeLoginPasswordBtn" style="flex:1;">Change password</button>
+      <div class="section-body" id="section-login">
+        <div class="sig-status" id="loginStatusLine"></div>
+        <div class="sig-status" id="loginQuestionLine" style="margin-top:-6px;"></div>
+        <div style="display:flex; gap:10px; margin-bottom:10px;">
+          <button class="btn btn-ghost" id="changeUsernameBtn" style="flex:1;">Change username</button>
+          <button class="btn btn-ghost" id="changeLoginPasswordBtn" style="flex:1;">Change password</button>
+        </div>
+        <button class="btn btn-ghost" id="changeRecoveryBtn" style="width:100%; margin-bottom:10px;">Change recovery question</button>
+        <button class="btn btn-ghost" id="logoutBtn" style="width:100%; margin-bottom:10px;">Log out</button>
       </div>
-      <button class="btn btn-ghost" id="changeRecoveryBtn" style="width:100%; margin-bottom:10px;">Change recovery question</button>
-      <button class="btn btn-ghost" id="logoutBtn" style="width:100%; margin-bottom:10px;">Log out</button>
     </div>
   </div>
 
@@ -4793,6 +4814,34 @@ window.MiniPDF = (function(){
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', relayout);
     window.addEventListener('orientationchange', ()=> setTimeout(()=>{ lastWidth = -1; relayout(); }, 250));
+  })();
+
+  // ---------- Collapsible Crew Profile sections ----------
+  // Each section below the crew profile card has a +/− button (the whole
+  // heading is tappable too). Open/closed is remembered on this device only.
+  const COLLAPSED_KEY = 'vessel-log-collapsed';
+  (function collapsibleSections(){
+    let collapsed = safeParse(deviceGet(COLLAPSED_KEY), []);
+    if(!Array.isArray(collapsed)) collapsed = [];
+    document.querySelectorAll('.baseline-section.collapsible').forEach(sec=>{
+      const key = sec.dataset.section;
+      const btn = sec.querySelector('.section-toggle');
+      const title = sec.querySelector('.baseline-title').textContent;
+      function apply(isCollapsed){
+        sec.classList.toggle('collapsed', isCollapsed);
+        btn.textContent = isCollapsed ? '+' : '−';
+        btn.setAttribute('aria-expanded', String(!isCollapsed));
+        btn.setAttribute('aria-label', (isCollapsed ? 'Show ' : 'Hide ') + title);
+      }
+      apply(collapsed.includes(key));
+      sec.querySelector('.baseline-header').addEventListener('click', ()=>{
+        const nowCollapsed = !sec.classList.contains('collapsed');
+        apply(nowCollapsed);
+        collapsed = collapsed.filter(k => k !== key);
+        if(nowCollapsed) collapsed.push(key);
+        deviceSet(COLLAPSED_KEY, JSON.stringify(collapsed));
+      });
+    });
   })();
 
   // ---------- Add to Home Screen ----------
