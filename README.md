@@ -14,4 +14,6 @@ The app opens behind a username and password, set up the first time you open it 
 - Use **Crew Profile → Download backup** regularly, and **Upload backup** to move your log to another device or browser.
 - This public copy contains no personal details or service record. Load your own with **Upload backup**.
 
+Background map: coastlines from Natural Earth (public domain).
+
 Pelorus Capital Projects
